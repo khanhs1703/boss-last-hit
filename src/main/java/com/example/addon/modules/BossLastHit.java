@@ -9,7 +9,6 @@ import meteordevelopment.meteorclient.systems.modules.Module;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBossEventPacket;
 import net.minecraft.world.BossEvent;
-import net.minecraft.network.protocol.game.ServerboundSwingPacket;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 
@@ -220,7 +219,6 @@ public class BossLastHit extends Module {
     private void attack(Entity e) {
         if (mc.player.getAttackStrengthScale(0.5f) < minCooldown.get()) return;
         mc.gameMode.attack(mc.player, e);
-        mc.player.connection.send(new ServerboundSwingPacket(InteractionHand.MAIN_HAND));
     }
 
     private Boss nearestTracked() {
