@@ -1,7 +1,7 @@
 package com.example.addon.modules;
 
 import com.example.addon.AddonTemplate;
-import meteordevelopment.meteorbus.subscriber.EventHandler;
+import meteordevelopment.orbit.EventHandler;
 import meteordevelopment.meteorclient.events.packets.PacketEvent;
 import meteordevelopment.meteorclient.events.world.TickEvent;
 import meteordevelopment.meteorclient.settings.*;
@@ -9,6 +9,7 @@ import meteordevelopment.meteorclient.systems.modules.Module;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBossEventPacket;
 import net.minecraft.world.BossEvent;
+import net.minecraft.network.protocol.game.ServerboundSwingPacket;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 
@@ -81,6 +82,7 @@ public class BossLastHit extends Module {
     }
 
     private final Map<UUID, Boss> bosses = new ConcurrentHashMap<>();
+    private int lastMsgTick = -100;
 
     public BossLastHit() {
         super(AddonTemplate.CATEGORY, "boss-last-hit", "Tinh sat thuong va last hit nhieu loai boss.");
@@ -150,8 +152,10 @@ public class BossLastHit extends Module {
 
         if (target == null) return;
 
-        mc.gui.setOverlayMessage(Component.literal(String.format(
-            "LAST HIT! %s: con %.0f HP <= hit %.0f", target.key, target.hp, target.avgHit)), false);
+        if (mc.player.tickCount - lastMsgTick >= 20) {
+            lastMsgTick = mc.player.tickCount;
+            info(String.format("LAST HIT! %s: con %.0f HP <= hit %.0f", target.key, target.hp, target.avgHit));
+        }
 
         if (autoAttack.get()) {
             Entity e = findEntity(target);
@@ -216,7 +220,7 @@ public class BossLastHit extends Module {
     private void attack(Entity e) {
         if (mc.player.getAttackStrengthScale(0.5f) < minCooldown.get()) return;
         mc.gameMode.attack(mc.player, e);
-        mc.player.swing(InteractionHand.MAIN_HAND);
+        mc.player.connection.send(new ServerboundSwingPacket(InteractionHand.MAIN_HAND));
     }
 
     private Boss nearestTracked() {
